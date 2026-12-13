@@ -258,7 +258,7 @@ body.mob:has(#turn:not([hidden])) #mstrip{display:none}
 .rfo{display:block;padding:7px 6px;border-radius:6px;cursor:pointer;line-height:1.35}
 .rfo:hover{background:rgba(255,255,255,.06)}.rfo input{margin-right:6px}
 .rfo.best{border-left:3px solid #e10600;background:rgba(225,6,0,.07)}
-</style><link rel="manifest" href="manifest-f1mobile.json"><meta name="theme-color" content="#e10600"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="F1 Card Racer"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script></head><body>
+</style><link rel="manifest" href="manifest-f1mobile.json"><meta name="theme-color" content="#e10600"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="F1 Card Racer"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><style>.plw{flex:1 1 100%;min-width:0}.plr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0;font-size:13px}.plr select{padding:4px 8px;font-size:13px}.plr button{padding:4px 10px;font-size:11px}.plr button:disabled{opacity:.4;cursor:default}.tli{font-size:12px;margin:2px 0 6px;padding:6px 8px;border-left:3px solid var(--neon);background:rgba(255,255,255,.04)}.tli small{margin-left:6px}.tli .ty{display:inline-block;min-width:18px;text-align:center}</style></head><body>
 <div class="mast"><div class="lg"><b>F1</b><span>CARD RACER</span></div><div style="display:flex;gap:16px;align-items:center"><span id="rm" class="mut" style="font-weight:700;color:#ffd23f"></span><span id="bud"></span><span id="hdr"></span><div class="live"><i></i>LIVE</div></div></div>
 <div class="tick" id="tick"><b>LIVE</b><span>In attesa del via…</span></div>
 <div class="c bar"><button class="p" id="bn">▶ Round</button><button id="ba">⏯ Auto</button>
@@ -277,7 +277,7 @@ body.mob:has(#turn:not([hidden])) #mstrip{display:none}
 <div class="c" id="endbar" hidden></div>
 <div id="ov" hidden></div><div id="hitfx"></div><div id="dice"></div>
 <div id="fx"></div>
-<div id="verfoot" style="text-align:center;margin:18px 0 12px;font-family:var(--f1);font-size:10px;letter-spacing:1.5px;color:var(--mut)">VERSIONE · ULTIMA MODIFICA 09/12/2026</div>
+<div id="verfoot" style="text-align:center;margin:18px 0 12px;font-family:var(--f1);font-size:10px;letter-spacing:1.5px;color:var(--mut)">VERSIONE · ULTIMA MODIFICA 13/12/2026</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const MOBILE=true;
@@ -453,7 +453,7 @@ function rfOpts(R,b){b=b==null?2:b;const C=["S","M","H"],all=[];
  out.sort((x,y)=>x.t-y.t||x.k-y.k);const t0=out[0].t;out.forEach(o=>{o.dt=o.t-t0;o.net=-o.dt});return out}
 // applica un piano: mescole, giri dei box (numeri assoluti: box a fine giro), si riparte dalla prima gomma
 function rfApply(c,o){let a=(c.rfL||c.ts)-1;c.pl=o.seq.slice();c.pls=[];o.len.slice(0,-1).forEach(n=>{a+=n;c.pls.push(a)});c.si=0;c.tyre=c.pl[0];c.hp=0;c.nxs=null}
-function rfData(pid){return live().filter(c=>c.pi==pid&&c.rfv===S.rfN).sort((a,b)=>b.dist-a.dist).map(c=>{const R=11-c.rfL;
+function rfData(pid){return live().filter(c=>c.pi==pid&&c.rfv===S.rfN).sort((a,b)=>b.dist-a.dist).map(c=>{const R=NL+1-c.rfL;
  return{code:c.code,name:c.name,ti:c.ti,pos:cls().indexOf(c)+1,L:c.rfL,R,cur:0,opts:rfOpts(R,rfB(c)).map(x=>{let a=c.rfL-1;const bx=x.len.slice(0,-1).map(n=>(a+=n));return{txt:x.seq.map((t,j)=>t+" "+x.len[j]+"g").join(" → "),k:x.k,t:x.t,dt:x.dt,bx}})}})}
 function rfHtml(pid,d){
  return `<h3>🔴 BANDIERA ROSSA · rifai la strategia${NH()>1?" · G"+(pid+1):""}</h3><p class="mut">Gomme nuove gratis per tutti. Scegli come affrontare i giri rimanenti: ogni piano mostra mescola e giri (<b>g</b>), le soste e i <b>round stimati</b> per finire la gara con il passo di <i>quella</i> auto (bonus gomma di ogni giro, sosta = 2 round fermi più l'uscita dai box). La ★ è il piano più veloce per quell'auto, ma non tiene conto di traffico, carte e scie.</p>`
@@ -465,7 +465,7 @@ function rfShow(pid,d,fin){ovp(rfHtml(pid,d));$("rfok").onclick=()=>{const pk={}
 // scelta del giocatore (offline, host o comando dal client): vale solo per questa bandiera rossa e finché l'auto non è rientrata ai box
 function rfPick(pid,pk){let n=0;Object.keys(pk||{}).forEach(code=>{const c=S.cars.find(x=>x.code==code);if(!c||c.pi!=pid||c.rfv!==S.rfN||c.ret||c.fin||c.stops!==c.rfs)return;const v=String(pk[code]);
  if(v[0]=="L"){const t=v.slice(2,3);if(!t||!"SMH".includes(t))return;c.pl=[t];c.pls=[];c.si=0;c.tyre=t;c.hp=0;c.nxs=null;n++}
- else{const o=rfOpts(11-c.rfL,rfB(c))[+v];if(o){rfApply(c,o);n++}}});
+ else{const o=rfOpts(NL+1-c.rfL,rfB(c))[+v];if(o){rfApply(c,o);n++}}});
  if(n){say(`🔴 G${pid+1} rifà la strategia per i giri rimanenti`);render()}return n}
 // mostra i menu ai giocatori umani. Offline: uno alla volta, passandosi il dispositivo. Online: ognuno sul proprio dispositivo, senza fermare la gara
 function rfMenus(done,back){const hs=S.pl.filter(p=>p.id<NH()&&live().some(c=>c.pi==p.id&&c.rfv===S.rfN)).sort((a,b)=>(b.id==S.cur)-(a.id==S.cur));
@@ -581,6 +581,8 @@ function pitNow(c){const L=lapOf(c.dist);if(END-c.dist<=LEN)return 0;const av=(c
 // rimbalzo: chi è lontano dal leader guadagna passo (soglie in CFG.RB). order=ordine del round (usa sd), senza order usa la posizione attuale
 function rbBonus(c,order){const k=order?"sd":"dist";let mx=-1e9;for(const o of (order||live()))if(!o.ret&&!o.fin&&o[k]>mx)mx=o[k];const g=mx-c[k];let b=0;for(const[th,v]of CFG.RB)if(g>=th)b=v;return b}
 function tyreFor(c){const r=(NL+1-lapOf(c.dist))*TK;return r<=3?"S":r<=5?"M":Math.random()<.5?"H":"M"}
+// corsia più veloce (nessuna scelta manuale): scia (+1 stessa corsia dell'auto davanti entro 5 caselle, −1 se ha Aria Sporca) + traiettoria ideale (+1). A parità: resta dov'è, poi traiettoria ideale, poi corsia dell'auto davanti
+function bestLane(c,a,g,pf,al){const sc=l=>a&&g<5?(a.aS==al?-1:(a.lane==l?1:0)):0;let b=c.lane,bv=-9;for(const l of [c.lane,...(pf>=0?[pf]:[]),...(a&&g<5?[a.lane]:[]),...LNS]){const v=sc(l)+(pf==l?1:0);if(v>bv){bv=v;b=l}}return b}
 function mv(c,order){
  const L=lapOf(c.dist);
  const H=isH(c.pi);
@@ -591,7 +593,7 @@ function mv(c,order){
  const want=(c.fpr&&S.round>=c.fpr)||c.hp||(!isH(c.pi)&&c.si<c.pl.length-1&&lapOf(c.dist)>=c.pls[c.si]);
  let a=null,g=1e9;for(const o of order){if(o===c||o.ret||o.fin)continue;const d=o.sd-c.sd;if(d>=0&&d<g){g=d;a=o}}
  const L0=c.lane,cell=cellOf(c.dist),pf=pref(cell);
- if(H&&c.wl!=null)c.lane=c.wl;else if(a&&g<5)c.lane=a.lane;else if(pf>=0)c.lane=pf;
+ c.lane=bestLane(c,a,g,pf,a?lapOf(a.sd!=null?a.sd:a.dist):0);
  if(c.lmLap!==L){c.lm=H?(c.lmSet?c.lm:0):cpuMode(c,a,g,L);c.lmSet=0;c.lmLap=L}
   let s,t=[];
  if(0){}
@@ -606,7 +608,7 @@ function mv(c,order){
  const sj=c.sj;c.sj=0;c.ex=0;c.don=0;let nd=c.dist+s,dfn=0;
  for(const o of S.cars){if(o===c||o.ret||o.fin||o.pit>0||(o.def===S.round?o.dist<c.dist:o.dist<=c.dist))continue;   // le auto ai box non bloccano nessuno: si possono superare
   const gp=S.sc?CFG.SC_GAP:0,df=o.def===S.round,gq=df?Math.max(gp,.5):gp;if((S.sc||df)&&o.dist-gq<nd){nd=Math.max(c.dist,o.dist-gq);if(df)dfn=1;t.push(`bloccato da ${o.code}${df&&!S.sc?" (Difesa Impenetrabile)":""}`)}}   // Difesa: chi attacca resta almeno mezza casella dietro (prima poteva finire affiancato alla stessa casella e risultare davanti)
- if(sj&&!dfn){c.lane=L0;const od=c.dist;c.dist=nd;settle(c,1);nd=c.dist;c.dist=od;t.push("carta di partenza: salta chi ha davanti")}else {const man=H&&c.wl!=null,r=resolve(c,L0,c.lane,nd,man);nd=r.f;c.lane=r.ln;if(r.j)t.push(`sorpasso: supera ${r.j} auto, −${fm(.5*r.j)} caselle`);else if(r.ln!==L0)t.push("cambia corsia")}
+ if(sj&&!dfn){c.lane=L0;const od=c.dist;c.dist=nd;settle(c,1);nd=c.dist;c.dist=od;t.push("carta di partenza: salta chi ha davanti")}else {const r=resolve(c,L0,c.lane,nd,false);nd=r.f;c.lane=r.ln;if(r.j)t.push(`sorpasso: supera ${r.j} auto, −${fm(.5*r.j)} caselle`);else if(r.ln!==L0)t.push("cambia corsia")}
  if(want){const B=c.dist<0?LEN:(Math.floor(c.dist/LEN)+1)*LEN;
   if(B<END&&nd>=B){const sch=c.si<c.pl.length-1&&lapOf(c.dist)>=c.pls[c.si],why=c.fpr&&S.round>=c.fpr?"Problemi Meccanici":sch?"strategia":"scelta tua";nd=B;c.pit=S.sc?1:(c.bp?1:2);if(c.bp&&!S.sc)t.push("Box Perfetto: sosta di 1 round");c.bpf=(c.bp&&!S.sc)?1:0;c.bp=0;if(c.sl){c.pit++;c.sl=0;t.push("sosta lenta: +1 round")}c.pn=c.pit;c.dd=0;c.pe=S.round;
    if(!c.bpf&&S.cars.some(o=>o!==c&&o.pi==c.pi&&o.pe===S.round&&o.pit>0)){c.pit++;c.pn=c.pit;t.push("doppio pit stop: +1 round");say(`🛠 ${c.code} entra ai box insieme al compagno: sosta di 1 round in più (doppio pit stop)`)}   /* regola: se due auto dello stesso giocatore entrano nello stesso round, la seconda sta ferma 1 round in più */
@@ -686,21 +688,46 @@ function tyInfo(c){const L=lapOf(c.dist),now=md(c),sch=c.si<c.pl.length-1&&L>=c.
 const tyTxt=c=>{const i=tyInfo(c),f=v=>`<b class="${v>0?"gn":v<0?"ls":""}">${fs(v)}</b>`;return`gomma ora ${f(i.now)} · giro dopo ${i.nx==null?"<b>—</b>":f(i.nx)}${i.why?` <i class="mut">(${i.why})</i>`:""}`};
 // stima del passo del prossimo round: base (media pilota+monoposto) + gomma + scia/DRS/traiettoria sulla corsia scelta + guida + carte
 function estStep(c){const av=(c.ovr+c.tov)/2,b=baseStep(av);if(S.sc)return{av,b,e:S.vsc?CFG.VSC_STEP:(S.cars.filter(x=>!x.ret&&!x.fin&&!(x.pit>0)).sort((x,y)=>y.dist-x.dist)[0]===c?1:SCF),sc:1};
- const[a,g]=near(c),pf=pref(cellOf(c.dist)),ln=c.wl!=null?c.wl:(a&&g<5?a.lane:pf>=0?pf:c.lane),ty=md(c),sc=a&&g<5?(a.aS==lapOf(a.dist)?-1:(a.lane==ln?1:0)):0,dr=a&&drsOn(c,cellOf(c.dist))&&g<=7&&!(c.dG>0)?2:0,pp=pf==ln?1:0,mo=c.lm||0;
+ const[a,g]=near(c),pf=pref(cellOf(c.dist)),ln=bestLane(c,a,g,pf,a?lapOf(a.dist):0),ty=md(c),sc=a&&g<5?(a.aS==lapOf(a.dist)?-1:(a.lane==ln?1:0)):0,dr=a&&drsOn(c,cellOf(c.dist))&&g<=7&&!(c.dG>0)?2:0,pp=pf==ln?1:0,mo=c.lm||0;
  return{av,b,e:Math.max(.5,b+ty+sc+dr+pp+mo+(c.fid||0)+(c.ex||0)+(c.hT>0?2:0)-(c.pL>0?(c.pLm||1):0)+rbBonus(c))}}
 const stTxt=c=>{const q=estStep(c);return q.sc?`${S.vsc?"Virtual Safety Car":"Safety Car"}: passo fisso <b>${fm(q.e)}</b>`:`media <b>${fm(q.av)}</b> → passo base <b>${fm(q.b)}</b> <span class="mut">(con gomma, scia, guida e bonus: <b class="${q.e>q.b?"gn":q.e<q.b?"ls":""}">${fm(q.e)}</b>)</span>`};
 const upTy=()=>{document.querySelectorAll(".tyv").forEach(e=>{const c=S.cars.find(x=>x.code==e.dataset.c);if(c)e.innerHTML=tyTxt(c)});document.querySelectorAll(".stv").forEach(e=>{const c=S.cars.find(x=>x.code==e.dataset.c);if(c)e.innerHTML=stTxt(c)})};
 function turnFor(){const pid=S.hq[S.hi];S.cur=pid;S.played=0;$("who").textContent="Tocca a G"+(pid+1);
  if(NH()>1&&!NET.on){$("bc").hidden=true;$("tp").innerHTML=`<div class="row">📱 Passa il dispositivo a <b>G${pid+1}</b>: gli altri non guardino lo schermo.</div><button class="p" id="sh">Sono G${pid+1}: mostra le mie carte</button>`;$("sh").onclick=()=>{$("bc").hidden=false;showTurn()}}
  else showTurn()}
+// ===== Strategia gomme manuale: nessun piano preimpostato, la durata delle mescole dipende dalla pista =====
+const PLN={};
+const plnGet=c=>PLN[c.code]||(PLN[c.code]={t:[""],p:[]});
+// giri utili di una mescola su questa pista: finché il bonus gomma resta ≥ +4 (la gomma invecchia di LEN/40 "giri base" a ogni giro)
+const tyLife=t=>{let n=0;while(n<NL&&TY[t][vagR(n+1,0)-1]>=4)n++;return n};
+const tyLapsTxt=t=>{const k=Math.min(NL,tyLife(t)+2);return Array.from({length:k},(_,i)=>{const v=TY[t][vagR(i+1,0)-1];return `<b class="${v>0?"gn":v<0?"ls":""}">${fs(v)}</b>`}).join(" ")};
+const tyTrackInfo=()=>`<div class="tli">🛞 <b>Durata delle gomme su questa pista</b> (${NL} giri da ${fm(LEN)} caselle). Bonus del 1°, 2°, 3°… giro di vita:`+["S","M","H"].map(t=>{const l=tyLife(t);return `<div><span class="ty ${t}">${t}</span> <b>${l} ${l==1?"giro utile":"giri utili"}</b> <small>${tyLapsTxt(t)}</small></div>`}).join("")+`</div>`;
+function planHtml(c){const q=plnGet(c),n=q.t.length;
+ const row=i=>{const s=i?(q.p[i-1]==null?null:q.p[i-1]+1):1,last=i==n-1,t=q.t[i];
+  const tsel=`<select class="ptt" data-c="${c.code}" data-i="${i}"><option value="">gomma…</option>${["S","M","H"].map(x=>`<option value="${x}"${t==x?" selected":""}>${x} · ${tyLife(x)} ${tyLife(x)==1?"giro":"giri"} utili</option>`).join("")}</select>`;
+  let psel="";
+  if(last)psel=` fino al traguardo (giro ${NL})`;
+  else if(s==null)psel=` <i class="mut">scegli prima il tratto precedente</i>`;
+  else{let o=`<option value="">giro…</option>`;for(let l=s;l<=NL-1;l++)o+=`<option value="${l}"${q.p[i]===l?" selected":""}>${l}</option>`;psel=` fino al giro <select class="ppp" data-c="${c.code}" data-i="${i}">${o}</select> poi box`}
+  let st="";
+  if(t&&s!=null){const e=last?NL:q.p[i];if(e!=null){const len=e-s+1,life=tyLife(t);st=len<=life?`<span class="gn">✔ ${len} ${len==1?"giro":"giri"} su ${life} utili</span>`:`<span class="ls">⚠ ${len} giri ma la ${t} ne dura ${life}: ${len-life==1?"l'ultimo giro è":"gli ultimi "+(len-life)+" giri sono"} in crollo</span>`}}
+  return `<div class="plr"><b>${i+1}°</b> ${tsel}${psel} ${st}</div>`};
+ return Array.from({length:n},(_,i)=>row(i)).join("")+`<div class="plr"><button class="pad" data-c="${c.code}"${n>=NL?" disabled":""}>➕ Aggiungi sosta</button><button class="pdl" data-c="${c.code}"${n<=1?" disabled":""}>➖ Togli ultima sosta</button></div>`}
+function bindPlan(c){const e=$("plb-"+c.code);if(!e)return;const q=plnGet(c),rd=()=>{e.innerHTML=planHtml(c);bindPlan(c)};
+ e.querySelectorAll(".ptt").forEach(s=>s.onchange=()=>{q.t[+s.dataset.i]=s.value;rd()});
+ e.querySelectorAll(".ppp").forEach(s=>s.onchange=()=>{const i=+s.dataset.i;q.p[i]=s.value?+s.value:null;for(let j=i+1;j<q.p.length;j++)if(q.p[j]!=null&&(q.p[i]==null||q.p[j]<=q.p[i]))q.p[j]=null;rd()});
+ e.querySelectorAll(".pad").forEach(b=>b.onclick=()=>{if(q.t.length<NL){q.t.push("");q.p.push(null);rd()}});
+ e.querySelectorAll(".pdl").forEach(b=>b.onclick=()=>{if(q.t.length>1){q.t.pop();q.p.pop();rd()}})}
+const planErr=c=>{const q=plnGet(c),n=q.t.length;for(let i=0;i<n;i++){if(!q.t[i])return n==1?"scegli la gomma di partenza":`scegli la gomma del ${i+1}° tratto`;if(i<n-1&&q.p[i]==null)return `scegli il giro del box dopo il ${i+1}° tratto`}return""};
+const planApply=c=>{const q=plnGet(c);c.pl=q.t.slice();c.pls=q.p.slice(0,q.t.length-1).map(Number);c.si=0;c.tyre=c.pl[0]};
 function showTurn(){
+ if(S.round==1&&PLN.__S!==S){Object.keys(PLN).forEach(k=>delete PLN[k]);PLN.__S=S}
  const pid=S.cur,p=S.pl[pid],m=live().filter(c=>c.pi==pid).sort((a,b)=>b.dist-a.dist),cn={};p.hand.forEach(k=>cn[k]=(cn[k]||0)+1);
  const plan=c=>c.pl.map((t,i)=>i==c.si?`[${t}]`:t).join("→"),rd=radio(m),free=m.filter(c=>!c.pit);
- const car=c=>{const pv=lanePrev(c),L=lapOf(c.dist),unl=(c.lmLap!==L)&&(c.lmSet||!(c.lm=0)),last=L>=NL,free=last||c.hp||(c.si<c.pl.length-1&&L>=c.pls[c.si]),nx=c.nxs||c.pl[c.si+1]||((NL-L)*TK<=3?"S":"M");
+ const car=c=>{const L=lapOf(c.dist),unl=(c.lmLap!==L)&&(c.lmSet||!(c.lm=0)),last=L>=NL,free=last||c.hp||(c.si<c.pl.length-1&&L>=c.pls[c.si]),nx=c.nxs||c.pl[c.si+1]||((NL-L)*TK<=3?"S":"M");
   return `<div class="pc" data-c="${c.code}"><div class="pch">${tag(c)} <b>${c.name}</b> <span class="mut">${TEAMS[c.ti][0]} · P${cls().indexOf(c)+1}</span> ${tyb(c)}</div>
-  ${S.round==1?`<div class="ctl"><span>Strategia</span><select id="st-${c.code}"><option value="2"${c.pl.length==2?" selected":""}>2 gomme: M → H (1 sosta)</option><option value="3"${c.pl.length==3?" selected":""}>3 gomme: S → M → S (2 soste)</option><option value="L">Libera: decido io ogni box (senza limiti)</option></select> <select id="sts-${c.code}">${["S","M","H"].map(t=>`<option${t=="M"?" selected":""}>${t}</option>`).join("")}</select> <i class="mut">gomma di partenza (solo se libera)</i></div>`:`<div class="ctl"><span>Piano</span>${plan(c)}${c.si<c.pl.length-1?" · box a fine giro "+c.pls[c.si]:" · nessun box programmato: aggiungili quando vuoi"}</div>`}
+  ${S.round==1?`<div class="ctl plc"><span>Strategia</span><div class="plw">${tyTrackInfo()}<div class="plb" id="plb-${c.code}">${planHtml(c)}</div></div></div>`:`<div class="ctl"><span>Piano</span>${plan(c)}${c.si<c.pl.length-1?" · box a fine giro "+c.pls[c.si]:" · nessun box programmato: aggiungili quando vuoi"}</div>`}
   <div class="ctl${unl?" newlap":""}"><span>${unl?"NUOVO GIRO":"Guida"}</span>${[[1,"PUSH<i>+1 ora · −1 al giro dopo</i>"],[0,"NORMALE"],[-1,"RISPARMIO<i>−1 ora · +1 al giro dopo</i>"]].map(([v,n])=>`<button class="mdb${(c.lm||0)==v?" on":""}" data-c="${c.code}" data-v="${v}"${unl?"":" disabled"}>${n}</button>`).join("")}${unl?"":`<i class="mut"> modalità bloccata fino al prossimo giro</i>`}</div>${unl?`<div class="hint">Push +1 ora, −1 al giro dopo · Risparmio −1 ora, +1 al giro dopo</div>`:""}<div class="ctl"><span>Passo</span><span class="stv" data-c="${c.code}">${stTxt(c)}</span></div><div class="ctl"><span>Gomma</span><span class="tyv" data-c="${c.code}">${tyTxt(c)}</span></div>${unl&&free?`<div class="ctl"><span></span><i class="mut">💡 Push gratis: ${last?"è l'ultimo giro":"box a fine giro, gomme nuove dopo"}</i></div>`:""}
-  <div class="ctl"><span>Corsia</span>${[[null,"AUTO"],...(NLN==2?[[0,"S"],[1,"D"]]:[[0,"S"],[1,"C"],[2,"D"]])].map(([v,n])=>`<button class="lnb${c.wl===v?" on":""}" data-c="${c.code}" data-v="${v===null?"":v}">${n}${v!==null?`<i>${pv[v]?(pv[v]>0?"+":"")+pv[v]:"0"}</i>`:""}</button>`).join("")}</div>
   ${(c.fpr&&!last)?`<div class="ctl" style="border-left:3px solid #ff4d4d;padding-left:6px"><span>🔧 BOX</span><b style="color:#ff4d4d">OBBLIGATORIO al prossimo traguardo</b>&nbsp;· scegli la gomma: <select class="nxs" data-c="${c.code}">${["S","M","H"].map(t=>`<option${t==nx?" selected":""}>${t}</option>`).join("")}</select> <i class="mut">rientro ≈ P${pitPrev(c)}</i></div>`:S.round>1?`<div class="ctl"><span>Box</span><label><input type="checkbox" class="bxc" data-c="${c.code}"${c.hp?" checked":""}${last?" disabled":""}> al prossimo traguardo</label> monta <select class="nxs" data-c="${c.code}">${["S","M","H"].map(t=>`<option${t==nx?" selected":""}>${t}</option>`).join("")}</select> <i class="mut">rientro ≈ P${pitPrev(c)}</i></div><div class="ctl"><span>🎭 Bluff</span><label><input type="checkbox" class="blc" data-c="${c.code}"${c.bl?" checked":""}${last?" disabled":""}> mostra «BOX» agli altri anche se non rientri (vale per questo giro)</label></div>`:""}
   ${c.pit==1&&!c.dd?`<div class="ctl"><span>🎲 Box</span>scegli il numero del dado <select id="dn-${c.code}">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join("")}</select></div>`:""}</div>`};
  const hand=Object.keys(cn).map(k=>{const d=CD[k]||["🃏",""];return `<div class="hc" draggable="true" data-k="${k}"><b>${k}</b><small class="ef">${d[1]}</small>${ico(k)}${cn[k]>1?`<em>×${cn[k]}</em>`:""}</div>`}).join("");
@@ -710,10 +737,10 @@ function showTurn(){
  +(isStartRd()&&p.st&&p.st.some(Boolean)?`<div class="row">⚡ Carte di partenza (obbligatorie, una per pilota, si usano da sole): ${p.d.map((x,j)=>p.st[j]?`<b>${DRV[x][0]}</b> → ${stL(p.st[j])}`:"").filter(Boolean).join(" · ")}</div>`:"")+`<div id="pe" class="mut"></div>`;
  const q$=(sel,fn)=>document.querySelectorAll(sel).forEach(fn),cc=b=>S.cars.find(x=>x.code==b.dataset.c),grp=(sel,b)=>q$(sel+`[data-c="${b.dataset.c}"]`,x=>x.classList.toggle("on",x===b));
  q$(".mdb",b=>b.onclick=()=>{const c=cc(b);c.lm=+b.dataset.v;c.lmSet=1;grp(".mdb",b);upTy()});
- q$(".lnb",b=>b.onclick=()=>{cc(b).wl=b.dataset.v===""?null:+b.dataset.v;grp(".lnb",b);upTy()});
  q$(".drb",b=>b.onclick=()=>{const c=cc(b);c.don=c.don?0:1;b.classList.toggle("on",!!c.don)});
  q$(".bxc",b=>b.onchange=()=>{cc(b).hp=b.checked?1:0;upTy();render()});q$(".blc",b=>b.onchange=()=>{cc(b).bl=b.checked?1:0;render()});
  q$(".nxs",b=>b.onchange=()=>{cc(b).nxs=b.value;upTy()});
+ if(S.round==1)m.forEach(bindPlan);
  q$(".hc",b=>{b.onclick=()=>playH(b.dataset.k);b.ondragstart=ev=>ev.dataTransfer.setData("text",b.dataset.k)});q$("#rco",b=>b.onchange=()=>{p.rcOff=!b.checked});
  {const act=m.find(c=>c.code==S.tab)||m[0],setA=code=>{S.tab=code;q$(".pc",e=>e.classList.toggle("act",e.dataset.c==code));q$(".tbb",e=>e.classList.toggle("on",e.dataset.c==code));const o=$("cs");if(o&&[...o.options].some(x=>x.value==code))o.value=code};q$(".tbb",b=>b.onclick=()=>setA(b.dataset.c));if(act)setA(act.code)}}
 function playH(k){if(k=="Ricorso"){S.fx.push({k:"good",m:"Ricorso scatta da solo quando un avversario ti colpisce con una carta",code:""});showFx();return}if(k=="Spionaggio"&&SPT==null)return spyChoose();
@@ -723,7 +750,7 @@ function playH(k){if(k=="Ricorso"){S.fx.push({k:"good",m:"Ricorso scatta da solo
  if(okc){p.hand.splice(p.hand.indexOf(k),1);RE.includes(k)&&S.disc.push(k);S.played=1;if(S.rfH){S.rfH=0;render();rfMenus(()=>{showTurn();document.querySelectorAll(".hc").forEach(b=>b.classList.add("used"));const pe=$("pe");if(pe)pe.innerHTML=S.ev.map(e=>`<div>${e}</div>`).join("")},S.cur)}else document.querySelectorAll(".hc").forEach(b=>b.classList.add("used"))}
  else{const w=whyNot(k);say(`⚠ ${k}: non utilizzabile ora`+w);S.fx.push({k:"bad",m:`${k}: non utilizzabile ora`+w,code:""})}
  $("pe").innerHTML=S.ev.map(e=>`<div>${e}</div>`).join("");showFx()}
-$("bc").onclick=()=>{live().filter(c=>c.pi==S.cur).forEach(c=>{if(S.round==1){const v=$("st-"+c.code).value;setPlan(c,v=="L"?"L":v=="2",$("sts-"+c.code).value)}{const Lc=lapOf(c.dist);if(c.lmLap!==Lc){c.lmLap=Lc;if(!c.lmSet)c.lm=0;c.lmSet=0}}const d=$("dn-"+c.code);if(d)c.dnum=+d.value;const nxe=document.querySelector('.nxs[data-c="'+c.code+'"]');if(nxe)c.nxs=nxe.value});
+$("bc").onclick=()=>{if(S.round==1){const bad=live().filter(c=>c.pi==S.cur).map(c=>[c,planErr(c)]).find(x=>x[1]);if(bad){S.fx.push({k:"bad",m:`${bad[0].code}: ${bad[1]}`,code:""});showFx();return}}live().filter(c=>c.pi==S.cur).forEach(c=>{if(S.round==1)planApply(c);{const Lc=lapOf(c.dist);if(c.lmLap!==Lc){c.lmLap=Lc;if(!c.lmSet)c.lm=0;c.lmSet=0}}const d=$("dn-"+c.code);if(d)c.dnum=+d.value;const nxe=document.querySelector('.nxs[data-c="'+c.code+'"]');if(nxe)c.nxs=nxe.value});
  if(NET.on&&NET.started)return onlineConfirm();
  if(++S.hi<S.hq.length){turnFor();return}
  S.wait=0;$("turn").hidden=1;go();if(AUTO)runAuto()};
@@ -1183,8 +1210,8 @@ function showHelp(back){
  ov(`<h3>📖 COME SI GIOCA</h3><div class="helpw">
  ${sec("🎯 Obiettivo",`<p>Ogni giocatore guida una <b>scuderia</b>: 1 monoposto e 2 piloti. Vince chi porta i suoi piloti più in alto in classifica. In una gara si fanno <b>${NL} giri</b> (${fm(LEN)} caselle l'uno, ${fm(END)} in tutto; la pista si sceglie in alto con «Pista»); la classifica finale dà punti come in F1: <b>25-18-15-12-10-8-6-4-2-1</b> ai primi 10. Con più gare si gioca un campionato piloti e costruttori.</p>`,1)}
  ${sec("🏁 Come funziona un round",`<p>La gara avanza a <b>round</b>. Prima del round i giocatori umani fanno le loro scelte, poi tutte le auto si muovono insieme. Il passo di ogni auto dipende da: il <b>passo base</b> (media OVR pilota + monoposto: 1 casella a media 80, +0,2 per ogni punto, a mezze caselle, da 0,5 a 5), gomme e usure, modalità di guida, scia/DRS, corsia e dadi. Nei turni vedi il consiglio della radio ("📻") e il riquadro dei suggerimenti sulle carte.</p><p>Le <b>qualifiche</b> (Q1-Q2-Q3, opzionali) decidono la griglia: ogni posizione parte mezza casella più indietro.</p><p><b>Mai due auto sulla stessa casella:</b> nella stessa corsia due auto stanno ad almeno 1 casella una dall'altra. Per superare l'auto davanti ti sposti in una corsia libera (lo fa in automatico quando conviene) e <b>ogni sorpasso costa mezza casella</b> di movimento. Se non c'è corsia libera resti dietro. Le carte (Sorpasso Azzardato, Cambio di Traiettoria, Difesa Impenetrabile, ecc.) funzionano come prima, ma nessuna carta lascia due auto nella stessa casella.</p>`)}
- ${sec("🛞 Gomme e box",`<p>Tre mescole: <b>S</b> (morbida) +6 al 1° giro poi +4, ma dura solo 3 giri; <b>M</b> (media) +5 al 1° giro poi +4, dura 4 giri (al 5° scende a +1); <b>H</b> (dura) +4 costante e dura 6 giri. Oltre la durata la gomma crolla. Le tattiche più forti sono <b>S→M→S</b> (2 soste) e <b>M→H</b> (1 sosta). Al primo round scegli la strategia: <i>2 gomme</i> (M→H, 1 sosta), <i>3 gomme</i> (S→M→S, 2 soste) o <i>libera</i> (decidi tu ogni box).</p><p>Per fermarti spunta <b>Box al prossimo traguardo</b> e scegli la gomma da montare. Ai box l'auto resta ferma qualche round e poi si tira un dado per la ripartenza. Se <b>entrambe</b> le auto della stessa scuderia entrano insieme, la seconda resta ferma un round in più. Quando più auto escono dai box insieme, escono in fila indiana (1 casella una dall'altra, la prima alla casella ${fm(CFG.PIT_EXIT)}, fine della pit lane) e le auto in pista si spostano di corsia per fare spazio: nessuna aspetta un varco. Tutte le carte che colpiscono gli avversari (Calo di Potenza, Sosta Lenta, DRS Guasto, Errore, Track Limits...) bersagliano solo i primi 10 (l'<b>Incidente</b> fa eccezione: può colpire tutti i 20 piloti).</p>`)}
- ${sec("⚡ Guida, corsie e partenza",`<p>A ogni nuovo giro scegli la modalità: <b>PUSH</b> (+1 ora, −1 al giro dopo), <b>NORMALE</b>, <b>RISPARMIO</b> (−1 ora, +1 al giro dopo). La <b>corsia</b> (sinistra/centro/destra o AUTO) cambia la scia e il passo, con il valore previsto accanto a ogni pulsante.</p><p>🚀 Le <b>carte di partenza</b> (Partenza a Razzo e Buona Partenza) sono le uniche che <b>saltano</b> gli avversari davanti anche a caselle piene. Il menu pilota mostra sempre il giro della gomma in uso, anche se hai programmato il box.</p><p>Dopo una <b>Bandiera Rossa</b> si rifà una vera partenza: ogni pilota riceve una nuova carta partenza e la usa da sola nel round di ripartenza. Al via ogni pilota ha una <b>carta partenza</b> obbligatoria (Partenza a Razzo +4, Buona Partenza +2, Partiti +1, Partenza Regolare 0, Spegnimento al Via: il pilota che la riceve resta fermo al primo round, Pattinamento: −2 passi) che si usa da sola.</p>`)}
+ ${sec("🛞 Gomme e box",`<p>Tre mescole: <b>S</b> (morbida) +6 al 1° giro poi +4, ma dura solo 3 giri; <b>M</b> (media) +5 al 1° giro poi +4, dura 4 giri (al 5° scende a +1); <b>H</b> (dura) +4 costante e dura 6 giri. Oltre la durata la gomma crolla. Le tattiche più forti sono <b>S→M→S</b> (2 soste) e <b>M→H</b> (1 sosta). Al primo round costruisci tu la strategia di ogni auto, senza piani preimpostati: per ogni tratto scegli la mescola e il giro del box. Il menu ti dice quanti giri dura ogni gomma <i>su quella pista</i> (i valori sopra sono per un giro da 40 caselle: sui circuiti più lunghi la gomma dura meno giri, su quelli più corti di più). Un solo tratto senza box = decidi tu ogni sosta spuntando <b>Box</b>.</p><p>Per fermarti spunta <b>Box al prossimo traguardo</b> e scegli la gomma da montare. Ai box l'auto resta ferma qualche round e poi si tira un dado per la ripartenza. Se <b>entrambe</b> le auto della stessa scuderia entrano insieme, la seconda resta ferma un round in più. Quando più auto escono dai box insieme, escono in fila indiana (1 casella una dall'altra, la prima alla casella ${fm(CFG.PIT_EXIT)}, fine della pit lane) e le auto in pista si spostano di corsia per fare spazio: nessuna aspetta un varco. Tutte le carte che colpiscono gli avversari (Calo di Potenza, Sosta Lenta, DRS Guasto, Errore, Track Limits...) bersagliano solo i primi 10 (l'<b>Incidente</b> fa eccezione: può colpire tutti i 20 piloti).</p>`)}
+ ${sec("⚡ Guida, corsie e partenza",`<p>A ogni nuovo giro scegli la modalità: <b>PUSH</b> (+1 ora, −1 al giro dopo), <b>NORMALE</b>, <b>RISPARMIO</b> (−1 ora, +1 al giro dopo). La <b>corsia</b> non si sceglie più: a partire dalla prima auto che si muove nel round, ognuna prende da sola la corsia più veloce (scia dell'auto davanti + traiettoria ideale), restando dov'è a parità.</p><p>🚀 Le <b>carte di partenza</b> (Partenza a Razzo e Buona Partenza) sono le uniche che <b>saltano</b> gli avversari davanti anche a caselle piene. Il menu pilota mostra sempre il giro della gomma in uso, anche se hai programmato il box.</p><p>Dopo una <b>Bandiera Rossa</b> si rifà una vera partenza: ogni pilota riceve una nuova carta partenza e la usa da sola nel round di ripartenza. Al via ogni pilota ha una <b>carta partenza</b> obbligatoria (Partenza a Razzo +4, Buona Partenza +2, Partiti +1, Partenza Regolare 0, Spegnimento al Via: il pilota che la riceve resta fermo al primo round, Pattinamento: −2 passi) che si usa da sola.</p>`)}
  ${sec("🃏 Le carte",`<p>Al via hai solo le carte di partenza, poi si pescano 2 carte a ogni nuovo giro; puoi giocare <b>1 carta per turno</b> (clicca o trascina su una tua auto in pista).</p><ul>
  <li>🎯 <b>Sorpasso Azzardato</b>: attacchi chi è a 1 casella davanti, dado pari = sorpasso, dispari = fallisce: tu perdi 1 casella e l'avversario ne guadagna 1.</li>
  <li>↩️ <b>Cambio di Traiettoria</b>: se sei stato superato torni davanti; ti viene chiesto quando serve.</li>
@@ -1537,8 +1564,8 @@ function onlineGo(){if(!NET.need)return;const need=NET.need;NET.need=null;clearT
 // applica le scelte di un giocatore remoto agli stessi campi che userebbe l'interfaccia locale
 function applyIntent(pid,it){const cs=live().filter(c=>c.pi==pid);if(it&&typeof it.ro!=="undefined"&&S.pl[pid])S.pl[pid].rcOff=it.ro?1:0;
  cs.forEach(c=>{const v=it&&it.cars&&it.cars[c.code];if(!v)return;
-  if(S.round==1&&Array.isArray(v.pl)&&v.pl.length&&v.pl.length<=3&&v.pl.every(t=>"SMH".includes(t)&&t)&&Array.isArray(v.pls)){c.pl=v.pl.slice();c.pls=v.pls.map(Number).slice(0,2);c.si=0;c.tyre=c.pl[0]}
-  c.lm=[-1,0,1].includes(v.lm)?v.lm:0;if(Number.isInteger(v.lmLap))c.lmLap=v.lmLap;c.lmSet=0;c.wl=LNS.includes(v.wl)?v.wl:null;if(S.rfAt!==S.round)c.hp=v.hp?1:0;c.bl=v.bl?1:0;
+  if(S.round==1&&Array.isArray(v.pl)&&v.pl.length&&v.pl.length<=NL&&v.pl.every(t=>"SMH".includes(t)&&t)&&Array.isArray(v.pls)&&v.pls.length==v.pl.length-1&&v.pls.every((x,i)=>Number.isInteger(+x)&&+x>=1&&+x<NL&&(!i||+x>+v.pls[i-1]))){c.pl=v.pl.slice();c.pls=v.pls.map(Number);c.si=0;c.tyre=c.pl[0]}
+  c.lm=[-1,0,1].includes(v.lm)?v.lm:0;if(Number.isInteger(v.lmLap))c.lmLap=v.lmLap;c.lmSet=0;if(S.rfAt!==S.round)c.hp=v.hp?1:0;c.bl=v.bl?1:0;
   if(S.rfAt!==S.round&&v.nxs&&"SMH".includes(v.nxs))c.nxs=v.nxs;c.dnum=Math.max(0,Math.min(6,+v.dn||0))});
  const k=it&&it.card&&it.card.k;
  if(k){const p=S.pl[pid],m=cs.filter(c=>!c.pit).sort((a,b)=>b.dist-a.dist),x=S.cars.find(c=>c.code==it.card.code&&c.pi==pid);p.spt=Number.isInteger(it.card.tg)?it.card.tg:null;
@@ -1546,7 +1573,7 @@ function applyIntent(pid,it){const cs=live().filter(c=>c.pi==pid);if(it&&typeof 
   else toPid(pid,{t:"toast",m:`${k}: non utilizzabile ora, carta non consumata`,k:"bad"})}}
 // conferma del turno (chiamata dal pulsante "Conferma turno" quando si è online)
 function onlineConfirm(){
- if(NET.client){const cars={};live().filter(c=>c.pi==ME).forEach(c=>{cars[c.code]={lm:c.lm||0,lmLap:c.lmLap,wl:c.wl,hp:c.hp?1:0,bl:c.bl?1:0,nxs:c.nxs||null,dn:c.dnum||0,pl:c.pl,pls:c.pls}});
+ if(NET.client){const cars={};live().filter(c=>c.pi==ME).forEach(c=>{cars[c.code]={lm:c.lm||0,lmLap:c.lmLap,hp:c.hp?1:0,bl:c.bl?1:0,nxs:c.nxs||null,dn:c.dnum||0,pl:c.pl,pls:c.pls}});
   toHost({t:"turn",it:{cars,card:S.pc||null,ro:(S.pl[ME]&&S.pl[ME].rcOff)?1:0}});NET.turnOpen=false;clearInterval(NET.iv);$("turn").hidden=1;S.wait=0;note("✔ Scelte inviate: attendo gli altri giocatori");return}
  clearInterval(NET.iv);NET.ready[S.cur]=1;$("turn").hidden=1;tryGo()}
 // il client mette in coda la carta: sarà l'host a risolverla a fine turno
@@ -1845,6 +1872,7 @@ function build(){
  for(let n=0,k=0;n<520&&k<(TRK.style=="city"?0:TRK.style=="desert"?34:110);n++){const x=(rnd()-.5)*2900,z=(rnd()-.5)*1700,dx=Math.max(Math.abs(x)-A,0),dd=Math.hypot(dx,z);if(TRK.pts){let bad=0;for(let i=0;i<PN&&!bad;i+=5)if((PXs[i]-cx-x)**2+(PYs[i]-cy-z)**2<9000)bad=1;if(bad)continue}else{if(Math.abs(dd-RR)<108)continue;if(Math.abs(z)<250&&Math.abs(x)<430&&dd>RR)continue}if(TRK.pond&&Math.hypot(x-(TRK.pond[0]-cx),z-(TRK.pond[1]-cy))<Math.max(TRK.pond[2],TRK.pond[3])+12)continue;k++;
   const s=.7+rnd()*.9,t=new T.Mesh(tg,tm[k%3]);t.position.set(x,4*s+17*s,z);t.scale.set(s,s,s);scn.add(t);const u=new T.Mesh(tk,km);u.position.set(x,4*s,z);u.scale.set(s,s,s);scn.add(u)}
  try{extras()}catch(e){console.warn("3D extras",e)}
+ scn.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false});
 }
 
 /* ===== monoposto ===== */
@@ -1904,12 +1932,13 @@ function camStep(dt,snap){const o=cars[V.tgc]||Object.values(cars)[0];let pos=ne
   else if(V.mode==1){pos.set(p.x-fz*150-fx*20,48,p.z+fx*150-fz*20);look.set(p.x+fx*20,5,p.z+fz*20)}
   else{pos.set(p.x-fx*55,240,p.z-fz*55);look.set(p.x+fx*25,0,p.z+fz*25)}}
  const k=snap||!hasLook?1:1-Math.exp(-dt*(V.mode==3?2:3.4));camP.lerp(pos,k);lookV.lerp(look,k);hasLook=true;cam.position.copy(camP);cam.lookAt(lookV)}
-function frame(now){raf=requestAnimationFrame(frame);if(!R||!V.on)return;const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+let lr=0;
+function frame(now){raf=requestAnimationFrame(frame);if(!R||!V.on)return;const busy=pulses.length>0||now<(V.hot||0);if(now-lr<(busy?14:250))return;lr=now;const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
  for(const k in cars){const o=cars[k];if(o.f)place(o,now)}
  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i],a=(now-p.t0)/1200;if(a>=1){scn.remove(p.m);pulses.splice(i,1);continue}const o=cars[p.code];if(o)p.m.position.set(o.x,2.2,o.z);const s=1+a*2.6;p.m.scale.set(s,s,s);p.m.material.opacity=.95*(1-a)}
  camStep(dt);R.render(scn,cam)}
-function resize(){if(!R)return;const w=wrap.clientWidth,h=wrap.clientHeight;if(w<10||h<10)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,MOBILE?1.5:2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-function init(){if(R)return;R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false});R.setClearColor(0x9fb4d8);build();resize();
+function resize(){if(!R)return;V.hot=performance.now()+400;const w=wrap.clientWidth,h=wrap.clientHeight;if(w<10||h<10)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,MOBILE?1.25:1.5));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function init(){if(R)return;R=new T.WebGLRenderer({canvas:cv,antialias:(window.devicePixelRatio||1)<2,alpha:false,powerPreference:"high-performance"});R.setClearColor(0x9fb4d8);build();resize();
  if(window.ResizeObserver)new ResizeObserver(resize).observe(wrap);else window.addEventListener("resize",resize);
  const ray=new T.Raycaster(),m=new T.Vector2();
  const pick=ev=>{const r=cv.getBoundingClientRect();m.set((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(m,cam);const hit=ray.intersectObjects(Object.values(cars).map(o=>o.g),true)[0];return hit&&hit.object.userData.code};
@@ -1918,7 +1947,7 @@ function init(){if(R)return;R=new T.WebGLRenderer({canvas:cv,antialias:true,alph
  cv.addEventListener("dragover",e=>e.preventDefault());cv.addEventListener("drop",e=>{e.preventDefault();const c=pick(e);if(c)dropCard(e.dataTransfer.getData("text"),c)});
  t3&&(t3.onclick=e=>{const r=e.target.closest(".t3r");if(r)selCar(r.dataset.c)})}
 
-V.update=(tg,dur,Lp,cl)=>{if(!V.on||!R)return;ensureCars();const now=performance.now(),pit=cl.filter(c=>c.pit>0&&!c.ret&&!c.fin);V.tgc=tg.code;
+V.update=(tg,dur,Lp,cl)=>{if(!V.on||!R)return;ensureCars();V.hot=performance.now()+(dur||0)+2000;const now=performance.now(),pit=cl.filter(c=>c.pit>0&&!c.ret&&!c.fin);V.tgc=tg.code;
  S.cars.forEach(c=>{const o=cars[c.code];if(!o)return;const k=pitP(c),n=k>=0?pit.filter(q=>q!==c&&cl.indexOf(q)<cl.indexOf(c)&&Math.abs(pitP(q)-k)<.2).length:0,to=k>=0?{cell:Math.max(.45,PITA+k*(PITB-PITA)-n*1.1),ln:CL,ex:PEX,pit:1}:{cell:c.dist,ln:c.lane,ex:0,pit:0};
   let d=dur||0;if(o.cp&&o.cp.pit&&!to.pit)d=0;if(o.cp&&!o.cp.pit&&!to.pit&&Math.abs(to.cell-o.cp.cell)>12)d=0;
   o.f=o.cp?Object.assign({},o.cp):to;o.t=to;o.t0=now;o.dur=d;if(!o.cp)o.cp=Object.assign({},to);
@@ -1927,9 +1956,9 @@ V.update=(tg,dur,Lp,cl)=>{if(!V.on||!R)return;ensureCars();const now=performance
  if(!hasLook||dur===0)camStep(0,true);
  sc3.style.display=S.sc?"block":"none";sc3.textContent=S.vsc?"🟨 VIRTUAL SAFETY CAR":"🚨 SAFETY CAR";
  if(t3&&!MOBILE)t3.innerHTML=`<div class="t3h">${S.over?"🏁 GARA FINITA":"GIRO "+Lp+" / "+NL}</div>`+cl.slice(0,10).map((c,i)=>{const hu=c.pi<NH();return`<div class="t3r${S.sel==c.code?" sel":""}" data-c="${c.code}"><i style="background:${COL[c.ti]}"></i><b>${i+1}</b><span${hu?' class="hu"':""}>${c.code}${hu?" ★":""}</span><em>${c.fin?"🏁":c.ret?"OUT":i?"+"+fm(cl[0].dist-c.dist):"LEADER"}</em></div>`}).join("")};
-V.pulse=e=>{if(!V.on||!R||!cars[e.code])return;const m=new T.Mesh(new T.RingGeometry(14,17,40),new T.MeshBasicMaterial({color:e.k=="good"?"#2ee87a":"#ff3b3b",side:T.DoubleSide,transparent:true,opacity:.95,depthTest:false}));m.rotation.x=-Math.PI/2;m.renderOrder=9;scn.add(m);pulses.push({m,code:e.code,t0:performance.now()})};
+V.pulse=e=>{if(!V.on||!R||!cars[e.code])return;V.hot=performance.now()+1500;const m=new T.Mesh(new T.RingGeometry(14,17,40),new T.MeshBasicMaterial({color:e.k=="good"?"#2ee87a":"#ff3b3b",side:T.DoubleSide,transparent:true,opacity:.95,depthTest:false}));m.rotation.x=-Math.PI/2;m.renderOrder=9;scn.add(m);pulses.push({m,code:e.code,t0:performance.now()})};
 V.reset=()=>{if(!R)return;for(const k in cars)delete cars[k];carsFor=null;built=false;build()};
-V.cam=()=>{V.mode=(V.mode+1)%4;hasLook=true;V.lbl()};
+V.cam=()=>{V.mode=(V.mode+1)%4;hasLook=true;V.hot=performance.now()+2500;V.lbl()};
 V.lbl=()=>{const b=$("bcam");b.classList.add("on");b.textContent="🎥 3D · "+V.names[V.mode]};
 V.set=on=>{V.on=on;try{localStorage.setItem("f1_3d",on?"1":"0")}catch(e){}
  const sv=$("map");
